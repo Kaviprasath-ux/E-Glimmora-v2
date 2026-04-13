@@ -14,6 +14,7 @@ export class MockInviteCodeService extends BaseMockService implements IInviteCod
 
   constructor() {
     super();
+    // Always seed — this service has a serverCodes fallback for server-side auth
     this.seedDefaultCodes();
   }
 

@@ -12,15 +12,13 @@ import { formatDistanceToNow } from 'date-fns';
 import { useCan } from '@/lib/rbac/usePermission';
 import { Permission } from '@/lib/types/permissions';
 import { useServices } from '@/lib/hooks/useServices';
+import { useCurrentUser } from '@/lib/hooks/useCurrentUser';
 import { ClientRecord } from '@/lib/types';
 import { DataTable } from '@/components/b2b/tables/DataTable';
 import { StatsRow, StatCard } from '@/components/b2b/layouts/StatsRow';
 import { StatusBadge } from '@/components/b2b/layouts/StatusBadge';
 import { Button } from '@/components/shared/Button';
 import { Users } from 'lucide-react';
-
-// Hardcoded mock RM ID for development
-const MOCK_RM_USER_ID = 'b2b-rm-001-uuid-placeholder';
 
 // Risk category color map
 const RISK_COLOR_MAP: Record<string, string> = {
@@ -41,6 +39,7 @@ const NDA_COLOR_MAP: Record<string, string> = {
 export default function ClientsPage() {
   const router = useRouter();
   const services = useServices();
+  const { user: currentUser, isLoading: userLoading } = useCurrentUser();
   const { can } = useCan();
   const canReadClient = can(Permission.READ, 'client');
   const canWriteClient = can(Permission.WRITE, 'client');
@@ -48,20 +47,34 @@ export default function ClientsPage() {
   const [loading, setLoading] = useState(true);
   const [clients, setClients] = useState<ClientRecord[]>([]);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     loadClients();
-  }, []);
+  }, [currentUser]);
 
   async function loadClients() {
+    if (!currentUser) return;
     try {
       setLoading(true);
-      const data = await services.client.getClientsByRM(MOCK_RM_USER_ID);
+      const data = await services.client.getClientsByRM((currentUser?.id ?? ''));
       setClients(data);
     } catch (error) {
       console.error('Failed to load clients:', error);
     } finally {
       setLoading(false);
     }
+  }
+
+  // Wait for session to hydrate before deciding on permissions
+  if (userLoading || !currentUser) {
+    return (
+      <div className="p-8">
+        <div className="max-w-md mx-auto text-center">
+          <Users className="w-12 h-12 text-slate-300 mx-auto mb-4 animate-pulse" />
+          <p className="font-sans text-slate-500">Loading…</p>
+        </div>
+      </div>
+    );
   }
 
   // Permission gate
@@ -165,9 +178,9 @@ export default function ClientsPage() {
   ];
 
   return (
-    <div className="p-8 space-y-8">
+    <div className="p-4 sm:p-8 space-y-6 sm:space-y-8">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-serif text-4xl text-slate-900 mb-2">Client Portfolio</h1>
           <p className="font-sans text-slate-600">

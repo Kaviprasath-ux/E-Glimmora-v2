@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { motion, useScroll, useMotionValueEvent } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
@@ -30,6 +31,15 @@ export function MarketingNav() {
   useMotionValueEvent(scrollY, 'change', (latest) => {
     setIsScrolled(latest > 80)
   })
+
+  // Only pages with truly dark hero backgrounds need light nav text
+  const darkHeroPages = ['/privacy']
+  const hasDarkHero = darkHeroPages.includes(pathname)
+  const useLightText = hasDarkHero && !isScrolled
+
+  const textColor = useLightText ? 'text-white' : 'text-rose-900'
+  const dotColor = useLightText ? 'bg-white' : 'bg-rose-900'
+  const borderColor = useLightText ? 'border-white/30' : 'border-rose-200'
 
   const isActive = (href: string) => pathname === href
 
@@ -62,15 +72,19 @@ export function MarketingNav() {
       >
         <div className="mx-auto max-w-7xl px-6 lg:px-16">
           <div className="flex h-20 items-center justify-between">
-            {/* Brand wordmark */}
-            <Link
-              href="/"
-              className={cn(
-                'font-serif text-sm uppercase tracking-widest transition-colors duration-300',
-                isScrolled ? 'text-rose-900' : 'text-white'
-              )}
-            >
-              Élan Glimmora
+            {/* Brand logo */}
+            <Link href="/" className="flex-shrink-0">
+              <Image
+                src="/Logo/elan-glimmora.png"
+                alt="Élan Glimmora"
+                width={200}
+                height={54}
+                className={cn(
+                  'h-12 w-auto transition-all duration-300',
+                  useLightText && 'brightness-0 invert'
+                )}
+                priority
+              />
             </Link>
 
             {/* Desktop navigation - center */}
@@ -80,59 +94,47 @@ export function MarketingNav() {
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    'relative font-sans text-xs uppercase tracking-[0.2em] transition-opacity duration-300',
-                    isScrolled ? 'text-rose-900' : 'text-white',
+                    'relative font-sans text-xs uppercase tracking-[0.2em] transition-all duration-300',
+                    textColor,
                     isActive(link.href) ? 'opacity-100' : 'opacity-70 hover:opacity-100'
                   )}
                 >
                   {link.label}
                   {isActive(link.href) && (
-                    <span
-                      className={cn(
-                        'absolute -bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full',
-                        isScrolled ? 'bg-rose-900' : 'bg-white'
-                      )}
-                    />
+                    <span className={cn('absolute -bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full transition-colors duration-300', dotColor)} />
                   )}
                 </Link>
               ))}
             </div>
 
             {/* Desktop CTAs */}
-            <div className="hidden items-center gap-4 md:flex">
+            <div className="hidden items-center gap-6 md:flex">
               <Link
                 href="/invite/login"
                 className={cn(
-                  'font-sans text-xs uppercase tracking-[0.2em] transition-opacity duration-300',
-                  isScrolled ? 'text-rose-900' : 'text-white',
-                  'opacity-70 hover:opacity-100'
+                  'font-sans text-xs uppercase tracking-[0.2em] opacity-70 hover:opacity-100 transition-all duration-300',
+                  textColor
                 )}
               >
                 Sign In
               </Link>
-              <Link href="/invite">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className={cn(
-                    'border transition-all duration-300',
-                    isScrolled
-                      ? 'border-rose-200 text-rose-900 hover:border-rose-300 hover:bg-rose-50'
-                      : 'border-white/30 text-white hover:border-white/50 hover:bg-white/10'
-                  )}
-                >
-                  Request Access
-                </Button>
+              <Link
+                href="/invite"
+                className={cn(
+                  'font-sans text-xs uppercase tracking-[0.2em] px-5 py-2 rounded-full transition-all duration-300',
+                  useLightText
+                    ? 'bg-white/15 text-white backdrop-blur-sm hover:bg-white/25'
+                    : 'bg-rose-900 text-white hover:bg-rose-800'
+                )}
+              >
+                Request Access
               </Link>
             </div>
 
             {/* Mobile hamburger */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className={cn(
-                'md:hidden p-2 transition-colors duration-300 touch-target',
-                isScrolled ? 'text-rose-900' : 'text-white'
-              )}
+              className={cn('md:hidden p-2 transition-colors duration-300 touch-target', textColor)}
               aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
             >
               {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -175,7 +177,11 @@ export function MarketingNav() {
               Sign In
             </Link>
             <Link href="/invite" onClick={handleLinkClick} className="mt-4">
-              <Button variant="primary" size="lg">
+              <Button
+                variant="primary"
+                size="lg"
+                className="bg-rose-900 text-white hover:bg-rose-800 active:bg-rose-950"
+              >
                 Request Access
               </Button>
             </Link>

@@ -2,8 +2,9 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import { Menu, X } from 'lucide-react'
+import { Menu, X, LogOut } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { PageTransition } from '@/components/providers/PageTransition'
 import { ContextSwitcher } from '@/components/auth/ContextSwitcher'
@@ -12,6 +13,7 @@ import { useAuth } from '@/lib/hooks/useAuth'
 import { B2BRole } from '@/lib/types/roles'
 import { getB2BNavItems } from '@/lib/rbac/b2b-role-guards'
 import { B2BRoleGuard } from '@/components/b2b/layouts/B2BRoleGuard'
+import { RMChatWidget } from '@/components/b2b/chat/RMChatWidget'
 
 const routeLabels: Record<string, string> = {
   '/portfolio': 'Portfolio',
@@ -19,8 +21,13 @@ const routeLabels: Record<string, string> = {
   '/governance': 'Governance',
   '/risk': 'Risk & Compliance',
   '/access': 'Access Control',
+  '/predictive': 'Predictive Intelligence',
+  '/crisis': 'Crisis Response',
+  '/conflicts': 'Conflict Detection',
   '/vault': 'Document Vault',
   '/revenue': 'Revenue',
+  '/vendors': 'Vendor Governance',
+  '/integrations': 'External Integrations',
 }
 
 function Breadcrumb() {
@@ -48,7 +55,7 @@ function Breadcrumb() {
  * Dynamically filters navigation based on current role
  */
 function B2BSidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () => void }) {
-  const { currentRole, user } = useAuth();
+  const { currentRole, user, logout } = useAuth();
   const pathname = usePathname();
 
   // Get nav items for current role
@@ -61,10 +68,10 @@ function B2BSidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () => voi
     ['/portfolio', '/clients'].includes(item.path)
   );
   const operationsItems = navItems.filter(item =>
-    ['/governance', '/risk', '/access'].includes(item.path)
+    ['/governance', '/risk', '/access', '/predictive', '/crisis', '/conflicts'].includes(item.path)
   );
   const resourcesItems = navItems.filter(item =>
-    ['/vault', '/revenue'].includes(item.path)
+    ['/gov-vault', '/revenue', '/vendors', '/integrations'].includes(item.path)
   );
 
   const navSections = [
@@ -83,24 +90,27 @@ function B2BSidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () => voi
   };
 
   const sidebarContent = (
-    <>
-      {/* Brand */}
-      <div className="p-6 border-b border-slate-200">
-        <Link
-          href="/"
-          onClick={handleLinkClick}
-          className="font-serif text-2xl font-light text-rose-900 hover:text-rose-700 transition-colors"
-        >
-          Élan
+    <div className="flex flex-col h-full">
+      {/* Brand — fixed top */}
+      <div className="shrink-0 px-5 py-4 border-b border-slate-200">
+        <Link href="/" onClick={handleLinkClick} className="block">
+          <Image
+            src="/Logo/elan-glimmora.png"
+            alt="Élan Glimmora"
+            width={160}
+            height={44}
+            className="h-10 w-auto"
+            priority
+          />
         </Link>
-        <p className="text-xs font-sans text-slate-500 mt-1">Partner Portal</p>
-        <div className="mt-4">
+        <p ></p>
+        <div className="mt-3">
           <ContextSwitcher />
         </div>
       </div>
 
-      {/* Navigation sections */}
-      <nav className="p-4 space-y-6 pb-24" aria-label="B2B sidebar navigation">
+      {/* Navigation sections — scrollable middle */}
+      <nav className="flex-1 overflow-y-auto p-4 space-y-6" aria-label="B2B sidebar navigation">
         {navSections.map((section) => (
           <div key={section.label}>
             <h3 className="px-3 mb-2 text-xs font-sans font-semibold text-slate-500 uppercase tracking-wider">
@@ -134,8 +144,8 @@ function B2BSidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () => voi
         ))}
       </nav>
 
-      {/* User section at bottom */}
-      <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-200 bg-slate-50">
+      {/* User section — fixed bottom */}
+      <div className="shrink-0 p-4 border-t border-slate-200 bg-slate-50">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-rose-100 rounded-full flex items-center justify-center">
             <span className="text-sm font-sans text-rose-700">
@@ -148,9 +158,16 @@ function B2BSidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () => voi
             </p>
             <p className="text-xs font-sans text-slate-500">{roleDisplayName}</p>
           </div>
+          <button
+            onClick={logout}
+            className="p-2 text-slate-400 hover:text-slate-700 transition-colors rounded-md hover:bg-slate-200"
+            title="Sign Out"
+          >
+            <LogOut size={16} />
+          </button>
         </div>
       </div>
-    </>
+    </div>
   );
 
   return (
@@ -198,6 +215,7 @@ function B2BSidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () => voi
  */
 export default function B2BLayout({ children }: { children: React.ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const { logout } = useAuth();
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -228,6 +246,13 @@ export default function B2BLayout({ children }: { children: React.ReactNode }) {
               <button className="text-sm font-sans text-slate-600 hover:text-slate-900">
                 Settings
               </button>
+              <button
+                onClick={logout}
+                className="flex items-center gap-1.5 text-sm font-sans text-slate-500 hover:text-slate-900 transition-colors ml-2 pl-4 border-l border-slate-200"
+              >
+                <LogOut size={14} />
+                <span>Sign Out</span>
+              </button>
             </div>
           </div>
         </header>
@@ -238,6 +263,7 @@ export default function B2BLayout({ children }: { children: React.ReactNode }) {
           </B2BRoleGuard>
         </main>
       </div>
+      <RMChatWidget />
     </div>
   )
 }

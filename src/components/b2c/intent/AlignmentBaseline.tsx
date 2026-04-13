@@ -1,8 +1,8 @@
 'use client';
 
 /**
- * Alignment Baseline Component (INTN-08)
- * Circular progress indicator with alignment score
+ * Alignment Baseline (INTN-08)
+ * Light luxury coherence score card with rose/amber accents.
  */
 
 import { IntentProfile } from '@/lib/types';
@@ -15,75 +15,77 @@ interface AlignmentBaselineProps {
 }
 
 export function AlignmentBaseline({ profile, score, className }: AlignmentBaselineProps) {
-  // Color coding based on score
-  const getScoreColor = (score: number) => {
-    if (score < 40) return { bg: 'bg-amber-100', stroke: 'stroke-amber-500', text: 'text-amber-700' };
-    if (score < 70) return { bg: 'bg-teal-100', stroke: 'stroke-teal-500', text: 'text-teal-700' };
-    return { bg: 'bg-rose-100', stroke: 'stroke-rose-500', text: 'text-rose-700' };
+  const getLabel = (s: number) => {
+    if (s < 40) return 'Developing';
+    if (s < 70) return 'Aligned';
+    return 'Exceptional';
   };
 
-  const colors = getScoreColor(score);
-  const circumference = 2 * Math.PI * 70; // radius = 70
-  const offset = circumference - (score / 100) * circumference;
-
-  // Narrative text based on score
-  const getNarrative = (score: number) => {
-    if (score < 40) {
-      return 'Your profile is still developing. As you take journeys and refine your preferences, this alignment will strengthen.';
-    }
-    if (score < 70) {
-      return 'Your profile shows good alignment. Your emotional drivers and preferences create a balanced foundation for recommendations.';
-    }
-    return 'Exceptional alignment. Your profile exhibits strong coherence between emotional drivers and lifestyle priorities.';
+  const getNarrative = (s: number) => {
+    if (s < 40) return 'Your profile is still developing. As you take journeys and refine your preferences, this alignment will strengthen naturally over time.';
+    if (s < 70) return 'Your profile shows strong coherence between your emotional drivers and stated preferences. Recommendations will be well-matched.';
+    return 'Exceptional alignment. Your emotional drivers, lifestyle priorities, and preferences create a deeply coherent foundation.';
   };
+
+  const getScoreColor = (s: number) => {
+    if (s < 40) return 'text-amber-500';
+    if (s < 70) return 'text-teal-500';
+    return 'text-rose-500';
+  };
+
+  const getBarGradient = (s: number) => {
+    if (s < 40) return 'bg-gradient-to-r from-amber-400 to-amber-300';
+    if (s < 70) return 'bg-gradient-to-r from-teal-400 to-teal-300';
+    return 'bg-gradient-to-r from-rose-400 to-amber-400';
+  };
+
+  const driverEntries = Object.entries(profile.emotionalDrivers)
+    .sort(([, a], [, b]) => b - a);
+
+  const dominantDriver = driverEntries[0]?.[0] ?? 'balance';
 
   return (
-    <div className={cn('space-y-6', className)}>
-      <div className="text-center">
-        <h3 className="font-serif text-2xl text-stone-900 mb-2">Alignment Baseline</h3>
-        <p className="text-sm text-stone-600">
-          How well your emotional drivers align with your stated preferences
+    <div className={cn('bg-white border border-sand-200/60 rounded-2xl p-8 sm:p-10 flex flex-col justify-between min-h-[320px] shadow-sm', className)}>
+      {/* Header */}
+      <div>
+        <div className="w-8 h-px bg-amber-400 mb-4" />
+        <p className="text-amber-500 text-[10px] font-sans font-medium uppercase tracking-[4px] mb-6">
+          Coherence Score
         </p>
-      </div>
 
-      {/* Circular Progress */}
-      <div className="flex justify-center">
-        <div className="relative w-48 h-48">
-          {/* Background circle */}
-          <svg className="w-full h-full transform -rotate-90">
-            <circle
-              cx="96"
-              cy="96"
-              r="70"
-              className="stroke-stone-200"
-              strokeWidth="12"
-              fill="none"
-            />
-            {/* Progress circle */}
-            <circle
-              cx="96"
-              cy="96"
-              r="70"
-              className={cn(colors.stroke, 'transition-all duration-1000 ease-out')}
-              strokeWidth="12"
-              fill="none"
-              strokeDasharray={circumference}
-              strokeDashoffset={offset}
-              strokeLinecap="round"
-            />
-          </svg>
+        <div className="flex items-baseline gap-2 mb-2">
+          <span className={cn('font-serif text-7xl leading-none', getScoreColor(score))}>
+            {score}
+          </span>
+          <span className="text-stone-300 font-sans text-xl">/100</span>
+        </div>
 
-          {/* Score text in center */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <div className={cn('font-serif text-5xl font-bold', colors.text)}>{score}</div>
-            <div className="text-xs text-stone-500 uppercase tracking-wide mt-1">out of 100</div>
-          </div>
+        <p className="text-stone-400 font-sans text-[10px] uppercase tracking-[3px] mb-6">
+          {getLabel(score)}
+        </p>
+
+        {/* Progress bar */}
+        <div className="h-1 bg-sand-100 rounded-full mb-8">
+          <div
+            className={cn('h-full rounded-full transition-all duration-1000', getBarGradient(score))}
+            style={{ width: `${score}%` }}
+          />
         </div>
       </div>
 
       {/* Narrative */}
-      <div className={cn('p-4 rounded-lg', colors.bg)}>
-        <p className={cn('text-sm leading-relaxed', colors.text)}>{getNarrative(score)}</p>
+      <div>
+        <p className="text-stone-400 text-sm font-sans leading-[1.7] tracking-wide mb-6">
+          {getNarrative(score)}
+        </p>
+
+        {/* Dominant driver highlight */}
+        <div className="pt-4 border-t border-sand-200/60">
+          <div className="flex items-center justify-between">
+            <span className="text-stone-400 text-[10px] font-sans uppercase tracking-[3px]">Dominant driver</span>
+            <span className="text-stone-900 font-serif text-base capitalize">{dominantDriver}</span>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { signOut } from 'next-auth/react'
 import { useState } from 'react'
@@ -23,6 +24,8 @@ function AdminNav() {
     { href: '/members', label: 'Members' },
     { href: '/institutions', label: 'Institutions' },
     { href: '/audit', label: 'Audit' },
+    { href: '/hotels', label: 'Hotels' },
+    { href: '/packages', label: 'Packages' },
     { href: '/system', label: 'System' },
     { href: '/platform-revenue', label: 'Revenue' },
   ]
@@ -32,15 +35,20 @@ function AdminNav() {
   }
 
   return (
-    <nav className="sticky top-0 z-50 bg-white border-b border-gray-300 shadow-sm" aria-label="Admin navigation">
+    <nav className="sticky top-0 z-50 bg-white border-b border-sand-200 shadow-sm" aria-label="Admin navigation">
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex items-center justify-between h-14">
           {/* Brand */}
-          <Link
-            href="/"
-            className="font-serif text-lg font-medium text-gray-900 hover:text-gray-700 transition-colors"
-          >
-            Élan Admin
+          <Link href="/" className="flex items-center gap-2 flex-shrink-0">
+            <Image
+              src="/Logo/elan-glimmora.png"
+              alt="Élan Glimmora"
+              width={120}
+              height={34}
+              className="h-8 w-auto"
+              priority
+            />
+            <span className="font-sans text-xs text-sand-500 font-medium uppercase tracking-wider">Admin</span>
           </Link>
 
           {/* Desktop Navigation links */}
@@ -51,8 +59,8 @@ function AdminNav() {
                 href={link.href}
                 className={`font-sans text-sm transition-colors border-b-2 ${
                   isActive(link.href)
-                    ? 'text-gray-900 font-medium border-gray-900'
-                    : 'text-gray-600 border-transparent hover:text-gray-900'
+                    ? 'text-rose-900 font-medium border-rose-700'
+                    : 'text-sand-600 border-transparent hover:text-rose-900 hover:border-sand-300'
                 }`}
               >
                 {link.label}
@@ -63,11 +71,11 @@ function AdminNav() {
             <ContextSwitcher />
 
             {/* User/logout */}
-            <div className="ml-4 pl-4 border-l border-gray-300 flex items-center gap-3">
-              <span className="text-sm font-sans text-gray-600">Admin User</span>
+            <div className="ml-4 pl-4 border-l border-sand-200 flex items-center gap-3">
+              <span className="text-sm font-sans text-sand-600">Admin User</span>
               <button
-                onClick={() => signOut()}
-                className="text-sm font-sans text-gray-500 hover:text-gray-900 transition-colors"
+                onClick={() => signOut({ callbackUrl: '/' })}
+                className="text-sm font-sans text-sand-500 hover:text-rose-900 transition-colors"
               >
                 Logout
               </button>
@@ -77,7 +85,7 @@ function AdminNav() {
           {/* Mobile menu button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 text-gray-600 hover:text-gray-900 touch-target"
+            className="md:hidden p-2 text-sand-600 hover:text-rose-900 touch-target"
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
           >
             {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -87,7 +95,7 @@ function AdminNav() {
 
       {/* Mobile menu panel */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-gray-300 bg-white">
+        <div className="md:hidden border-t border-sand-200 bg-white">
           <div className="px-6 py-4 space-y-3">
             {navLinks.map((link) => (
               <Link
@@ -96,17 +104,17 @@ function AdminNav() {
                 onClick={() => setMobileMenuOpen(false)}
                 className={`block font-sans text-sm py-2 touch-target ${
                   isActive(link.href)
-                    ? 'text-gray-900 font-medium'
-                    : 'text-gray-600'
+                    ? 'text-rose-900 font-medium'
+                    : 'text-sand-600 hover:text-rose-900'
                 }`}
               >
                 {link.label}
               </Link>
             ))}
-            <div className="pt-3 border-t border-gray-200">
+            <div className="pt-3 border-t border-sand-200">
               <button
-                onClick={() => signOut()}
-                className="text-sm font-sans text-gray-500 hover:text-gray-900 touch-target"
+                onClick={() => signOut({ callbackUrl: '/' })}
+                className="text-sm font-sans text-sand-500 hover:text-rose-900 touch-target"
               >
                 Logout
               </button>
@@ -130,7 +138,7 @@ export default function AdminLayout({
 }) {
   return (
     <AdminRoleGuard>
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-sand-50">
         <AdminNav />
         <main className="max-w-7xl mx-auto px-4 md:px-6 py-4 md:py-6" aria-label="Admin content">
           <PageTransition>{children}</PageTransition>

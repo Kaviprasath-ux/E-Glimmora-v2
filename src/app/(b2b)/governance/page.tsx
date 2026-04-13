@@ -16,30 +16,31 @@ import { useCan } from '@/lib/rbac/usePermission';
 import { Permission } from '@/lib/types/permissions';
 import { Journey, JourneyStatus } from '@/lib/types/entities';
 import { useServices } from '@/lib/hooks/useServices';
+import { useCurrentUser } from '@/lib/hooks/useCurrentUser';
 import { getStateLabel, getStateColor } from '@/lib/state-machines/journey-workflow';
 import { formatDistanceToNow } from 'date-fns';
 
 type ViewMode = 'pipeline' | 'table';
 
-const MOCK_RM_USER_ID = 'b2b-rm-001-uuid-placeholder';
-
 export default function GovernancePage() {
   const router = useRouter();
   const { can } = useCan();
   const services = useServices();
+  const { user: currentUser } = useCurrentUser();
   const [viewMode, setViewMode] = useState<ViewMode>('pipeline');
   const [journeys, setJourneys] = useState<Journey[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    loadJourneys();
-  }, []);
+    if (currentUser) loadJourneys();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUser]);
 
   const loadJourneys = async () => {
+    if (!currentUser) return;
     try {
       setLoading(true);
-      // For mock, get all journeys from localStorage (filter by institution in production)
-      const allJourneys = await services.journey.getJourneys(MOCK_RM_USER_ID, 'b2b');
+      const allJourneys = await services.journey.getJourneys(currentUser.id, 'b2b');
       setJourneys(allJourneys);
     } catch (error) {
       console.error('Failed to load journeys:', error);
@@ -57,9 +58,9 @@ export default function GovernancePage() {
   }
 
   return (
-    <div className="p-8 space-y-6">
+    <div className="p-4 sm:p-8 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-serif text-3xl text-rose-900">Journey Governance</h1>
           <p className="mt-1 font-sans text-sm text-slate-600">

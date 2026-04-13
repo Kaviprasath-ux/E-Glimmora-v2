@@ -13,11 +13,16 @@ import { useCan } from '@/lib/rbac/usePermission';
 import { Permission } from '@/lib/types/permissions';
 import { Journey, ClientRecord } from '@/lib/types/entities';
 import { useServices } from '@/lib/hooks/useServices';
+import { useCurrentUser } from '@/lib/hooks/useCurrentUser';
 import { getStateLabel, getStateColor } from '@/lib/state-machines/journey-workflow';
 import { Card, CardHeader, CardContent } from '@/components/shared/Card';
 import { Button } from '@/components/shared/Button';
 import { JourneyGovernancePanel } from '@/components/b2b/workflows/JourneyGovernancePanel';
 import { VersionHistory } from '@/components/b2b/workflows/VersionHistory';
+import { AGIBriefPanel } from '@/components/b2b/governance/AGIBriefPanel';
+import { PackageSelector } from '@/components/b2b/governance/PackageSelector';
+import { TravelMonitorPanel } from '@/components/b2b/governance/TravelMonitorPanel';
+import { PreDepartureBrief } from '@/components/b2b/governance/PreDepartureBrief';
 import { ExecutionTracker } from '@/components/b2b/workflows/ExecutionTracker';
 import { PresentationExport } from '@/components/b2b/workflows/PresentationExport';
 import { JourneyStatus } from '@/lib/types/entities';
@@ -28,6 +33,7 @@ export default function GovernanceDetailPage() {
   const router = useRouter();
   const { can } = useCan();
   const services = useServices();
+  const { user: currentUser } = useCurrentUser();
   const journeyId = params.id as string;
 
   const [journey, setJourney] = useState<Journey | null>(null);
@@ -55,7 +61,7 @@ export default function GovernanceDetailPage() {
       // Load client info
       if (journeyData.userId) {
         // In mock, we need to find client by userId
-        const clients = await services.client.getClientsByRM('b2b-rm-001-uuid-placeholder');
+        const clients = await services.client.getClientsByRM(currentUser?.id ?? '');
         const clientData = clients.find((c) => c.userId === journeyData.userId);
         if (clientData) {
           setClient(clientData);
@@ -78,7 +84,7 @@ export default function GovernanceDetailPage() {
         title: journey.title,
         narrative: editedNarrative,
         status: journey.status,
-        modifiedBy: 'b2b-rm-001-uuid-placeholder',
+        modifiedBy: (currentUser?.id ?? ''),
       });
 
       toast.success('Journey narrative updated');
@@ -237,6 +243,27 @@ export default function GovernanceDetailPage() {
             JourneyStatus.EXECUTED,
             JourneyStatus.ARCHIVED,
           ].includes(journey.status) && <ExecutionTracker journey={journey} />}
+
+          {/* AGI Brief Panel — gated on READ journey permission */}
+          {can(Permission.READ, 'journey') && (
+            <AGIBriefPanel journeyId={journey.id} clientName={client?.name || 'Client'} />
+          )}
+
+          {/* Package Selector — recommend packages for this journey */}
+          {can(Permission.READ, 'journey') && (
+            <PackageSelector
+              journeyId={journey.id}
+              journeyCategory={journey.category}
+            />
+          )}
+
+          {/* Travel Monitor — only when EXECUTED */}
+          {journey.status === JourneyStatus.EXECUTED && <TravelMonitorPanel journeyId={journey.id} />}
+
+          {/* Pre-Departure Brief — only when APPROVED or PRESENTED */}
+          {(journey.status === JourneyStatus.APPROVED || journey.status === JourneyStatus.PRESENTED) && (
+            <PreDepartureBrief journeyId={journey.id} clientName={client?.name || 'Client'} journeyTitle={journey.title} />
+          )}
         </div>
 
         {/* Governance Sidebar - 1/3 width */}

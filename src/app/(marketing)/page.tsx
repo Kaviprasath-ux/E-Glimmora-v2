@@ -2,12 +2,12 @@
 
 import { useRef } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { ChevronDown } from 'lucide-react'
 import { useReducedMotion } from '@/lib/hooks/useReducedMotion'
 import { ScrollReveal } from '@/components/shared/ScrollReveal/ScrollReveal'
 import { Parallax } from '@/components/shared/Parallax/Parallax'
-import { Button } from '@/components/shared/Button/Button'
 import { fadeUp } from '@/styles/variants/scroll-reveal'
 
 /**
@@ -51,14 +51,24 @@ export default function MarketingHomePage() {
 
   return (
     <div className="bg-white">
-      {/* Section 1: Hero - Full viewport with parallax */}
+      {/* Section 1: Hero - Full viewport with parallax + luxury background + entry animation */}
       <section
         ref={heroRef}
-        className="relative h-screen flex flex-col items-center justify-center"
-        style={{
-          background: 'radial-gradient(circle at 50% 50%, rgb(254 252 243) 0%, rgb(255 255 255) 100%)',
-        }}
+        className="relative h-screen flex flex-col items-center justify-center overflow-hidden"
       >
+        {/* Background image - luxury marble & gold interior */}
+        <Image
+          src="https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=1920&q=80&auto=format&fit=crop"
+          alt=""
+          fill
+          className="object-cover scale-105"
+          sizes="100vw"
+          priority
+        />
+        {/* Warm gradient overlay — shows image at edges, clean center for text */}
+        <div className="absolute inset-0 bg-gradient-to-b from-white/60 via-white/50 to-white/70" />
+        <div className="absolute inset-0 bg-gradient-to-r from-white/40 via-transparent to-white/40" />
+
         <motion.div
           style={
             prefersReducedMotion
@@ -68,36 +78,98 @@ export default function MarketingHomePage() {
                   opacity: heroOpacity,
                 }
           }
-          className="text-center space-y-8 px-4"
+          className="relative z-10 text-center space-y-8 px-4"
         >
-          {/* Brand name */}
-          <h1 className="font-serif font-light text-7xl md:text-8xl lg:text-9xl text-rose-900 tracking-tight">
-            Élan Glimmora
+          {/* Top gold line — expands outward from center */}
+          <motion.div
+            initial={prefersReducedMotion ? {} : { scaleX: 0, opacity: 0 }}
+            animate={{ scaleX: 1, opacity: 1 }}
+            transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto w-24 h-[1px] bg-gradient-to-r from-transparent via-gold-400 to-transparent origin-center"
+          />
+
+          {/* Brand name — letter-by-letter stagger reveal */}
+          <h1 className="font-serif font-light text-7xl md:text-8xl lg:text-9xl text-rose-900 tracking-tight flex items-center justify-center gap-[0.3em]">
+            {['Élan', 'Glimmora'].map((word, wordIdx) => (
+              <span key={word} className="inline-flex">
+                {word.split('').map((char, charIdx) => (
+                  <span key={`${word}-${charIdx}`} className="inline-block overflow-hidden">
+                    <motion.span
+                      initial={prefersReducedMotion ? {} : { y: '100%', opacity: 0 }}
+                      animate={{ y: '0%', opacity: 1 }}
+                      transition={{
+                        duration: 0.8,
+                        delay: 0.6 + wordIdx * 0.4 + charIdx * 0.05,
+                        ease: [0.16, 1, 0.3, 1],
+                      }}
+                      className="inline-block"
+                    >
+                      {char}
+                    </motion.span>
+                  </span>
+                ))}
+              </span>
+            ))}
           </h1>
 
-          {/* Tagline */}
-          <p className="font-sans text-lg md:text-xl text-sand-500 tracking-[0.3em] uppercase">
-            Sovereign Lifestyle Intelligence
-          </p>
+          {/* Thin separator line between brand and tagline */}
+          <motion.div
+            initial={prefersReducedMotion ? {} : { scaleX: 0, opacity: 0 }}
+            animate={{ scaleX: 1, opacity: 0.4 }}
+            transition={{ duration: 1.2, delay: 1.8, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto w-12 h-[1px] bg-sand-400 origin-center"
+          />
+
+          {/* Tagline — each letter fades in individually */}
+          <div className="flex flex-wrap items-center justify-center gap-x-[0.4em] gap-y-2">
+            {['Sovereign', 'Lifestyle', 'Intelligence'].map((word, wordIdx) => (
+              <span key={word} className="inline-flex">
+                {word.split('').map((char, charIdx) => (
+                  <motion.span
+                    key={`tag-${word}-${charIdx}`}
+                    initial={prefersReducedMotion ? {} : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.4,
+                      delay: 2.0 + wordIdx * 0.3 + charIdx * 0.03,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="inline-block font-sans text-sm sm:text-lg md:text-xl text-rose-900 tracking-[0.15em] sm:tracking-[0.3em] uppercase"
+                  >
+                    {char}
+                  </motion.span>
+                ))}
+              </span>
+            ))}
+          </div>
+
+          {/* Bottom gold line — expands from center */}
+          <motion.div
+            initial={prefersReducedMotion ? {} : { scaleX: 0, opacity: 0 }}
+            animate={{ scaleX: 1, opacity: 1 }}
+            transition={{ duration: 1.4, delay: 3, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto w-24 h-[1px] bg-gradient-to-r from-transparent via-gold-400 to-transparent origin-center"
+          />
         </motion.div>
 
-        {/* Scroll indicator */}
+        {/* Scroll indicator — fades in last */}
         <motion.div
           className="absolute bottom-12 left-1/2 -translate-x-1/2"
+          initial={prefersReducedMotion ? {} : { opacity: 0 }}
           animate={
             prefersReducedMotion
               ? {}
               : {
+                  opacity: 1,
                   y: [0, 12, 0],
                 }
           }
           transition={{
-            duration: 2,
-            repeat: Infinity,
-            ease: 'easeInOut',
+            opacity: { duration: 0.6, delay: 3.4 },
+            y: { duration: 2, repeat: Infinity, ease: 'easeInOut', delay: 3.4 },
           }}
         >
-          <ChevronDown className="w-8 h-8 text-sand-400" strokeWidth={1} />
+          <ChevronDown className="w-8 h-8 text-sand-500" strokeWidth={1} />
         </motion.div>
       </section>
 
@@ -176,19 +248,30 @@ export default function MarketingHomePage() {
         </div>
       </section>
 
-      {/* Section 4: Visual Break - Dark cinematic section with opacity fade */}
+      {/* Section 4: Visual Break - Dark cinematic section with luxury background */}
       <section
         ref={section4Ref}
-        className="relative h-[60vh] flex items-center justify-center bg-rose-950 px-6"
+        className="relative h-[60vh] flex items-center justify-center overflow-hidden"
       >
+        {/* Background image - luxury overwater villa */}
+        <Image
+          src="https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=1920&q=80&auto=format&fit=crop"
+          alt=""
+          fill
+          className="object-cover"
+          sizes="100vw"
+          priority={false}
+        />
+        {/* Dark overlay */}
+        <div className="absolute inset-0 bg-rose-950/75" />
         <motion.div
           style={{ opacity: section4Opacity }}
-          className="text-center space-y-6"
+          className="relative z-10 text-center space-y-6"
         >
           <h2 className="font-serif text-4xl md:text-6xl text-white">
             By invitation only
           </h2>
-          <p className="font-sans text-base md:text-lg text-rose-300 max-w-2xl mx-auto">
+          <p className="font-sans text-base md:text-lg text-rose-200 max-w-2xl mx-auto">
             A membership as exclusive as the experiences we curate
           </p>
         </motion.div>
@@ -227,24 +310,35 @@ export default function MarketingHomePage() {
               </div>
             </ScrollReveal>
 
-            {/* Right column: Visual placeholder */}
+            {/* Right column: Luxury travel image */}
             <ScrollReveal variant={fadeUp} delay={0.2}>
-              <div
-                className="w-full aspect-[3/4] rounded-2xl"
-                style={{
-                  background:
-                    'linear-gradient(135deg, rgb(207 250 254) 0%, rgb(237 246 236) 100%)',
-                }}
-                aria-hidden="true"
-              />
+              <div className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden shadow-2xl">
+                <Image
+                  src="https://images.unsplash.com/photo-1582719508461-905c673771fd?w=800&q=80&auto=format&fit=crop"
+                  alt="Luxury villa with infinity pool overlooking the ocean"
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                />
+              </div>
             </ScrollReveal>
           </div>
         </div>
       </section>
 
       {/* Section 6: Final CTA - Invitation to begin */}
-      <section className="h-[80vh] flex items-center justify-center bg-white px-6">
-        <ScrollReveal variant={fadeUp} className="text-center space-y-8 max-w-3xl">
+      <section className="relative h-[80vh] flex items-center justify-center overflow-hidden">
+        {/* Background image - luxury yacht on calm waters */}
+        <Image
+          src="https://images.unsplash.com/photo-1567899378494-47b22a2ae96a?w=1920&q=80&auto=format&fit=crop"
+          alt=""
+          fill
+          className="object-cover"
+          sizes="100vw"
+        />
+        {/* Light overlay for readability */}
+        <div className="absolute inset-0 bg-white/90" />
+        <ScrollReveal variant={fadeUp} className="relative z-10 text-center space-y-8 max-w-3xl px-6">
           {/* Pre-heading */}
           <p className="font-sans text-xs tracking-[0.5em] text-sand-400 uppercase">
             Ready?
@@ -262,13 +356,11 @@ export default function MarketingHomePage() {
 
           {/* CTA button */}
           <div className="pt-4">
-            <Link href="/invite">
-              <Button
-                size="lg"
-                className="bg-rose-900 text-white hover:bg-rose-800 px-8 py-4 text-base shadow-lg hover:shadow-xl transition-all"
-              >
-                Request Access
-              </Button>
+            <Link
+              href="/invite"
+              className="inline-flex items-center justify-center px-10 py-4 bg-rose-900 text-white font-sans font-medium text-base rounded-lg shadow-lg hover:bg-rose-800 hover:shadow-xl active:bg-rose-950 transition-all"
+            >
+              Request Access
             </Link>
           </div>
         </ScrollReveal>

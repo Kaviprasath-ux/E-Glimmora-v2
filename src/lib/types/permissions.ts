@@ -25,7 +25,14 @@ export type Resource =
   | 'message'
   | 'contract'
   | 'revenue'
-  | 'user';
+  | 'user'
+  | 'predictive'
+  | 'crisis'
+  | 'vendor'
+  | 'conflict'
+  | 'integration'
+  | 'hotel'
+  | 'package';
 
 export interface PermissionCheck {
   action: Permission;
